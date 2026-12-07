@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Weather App
 
-## Getting Started
+Ứng dụng tra cứu thời tiết xây dựng bằng **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS** và **Visual Crossing Weather API**.
 
-First, run the development server:
+## Sơ đồ cây Component & Vị trí State
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Toàn bộ state của ứng dụng được quản lý tập trung tại **`WeatherDashboard`** (Client Component) theo mô hình *lifting state up*; các component con đều không giữ state (stateless) và chỉ nhận dữ liệu/callback qua `props`:
+
+```text
+RootLayout (src/app/layout.tsx)
+└── HomePage (src/app/page.tsx)
+    └── WeatherDashboard ("use client")   ◄── State: location, weather, status, error
+        ├── WeatherSearch                 ◄── props: location, onLocationChange, onSearch, loading
+        ├── CurrentWeather                ◄── props: current, timezone
+        ├── WeatherDetails                ◄── props: current
+        └── HourlyForecast                ◄── props: days, timezone
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Chi tiết state tại `WeatherDashboard`:**
+- `location` (`string`): Tên thành phố người dùng đang nhập / tìm kiếm.
+- `weather` (`VisualCrossingResponse | null`): Dữ liệu thời tiết trả về từ `/api/weather`.
+- `status` (`"idle" | "loading" | "success" | "error"`): Trạng thái luồng gọi API để điều khiển UI.
+- `error` (`string`): Thông báo lỗi khi tìm kiếm thất bại.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+*(Các component `CurrentWeather`, `WeatherDetails`, `HourlyForecast` chỉ được render khi `status === "success"` và `weather !== null`.)*
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Cài đặt & Chạy dự án
 
-## Learn More
+1. Cài đặt dependencies:
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Tạo file `.env.local` ở thư mục gốc và thêm API key của Visual Crossing:
+   ```env
+   VISUAL_CROSSING_API_KEY=your_api_key_here
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Chạy môi trường phát triển:
+   ```bash
+   npm run dev
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Mở [http://localhost:3000](http://localhost:3000) trên trình duyệt.
